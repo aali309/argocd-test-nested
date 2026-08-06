@@ -1,0 +1,29 @@
+# Enables Progressive Sync (RollingSync) on OpenShift GitOps.
+#
+# Prefer: ./apps/progressiveSyncGitops/apply.sh
+# (that uses kubectl patch so other Argo CD settings are not pruned)
+#
+# Or apply this file alone:
+#   kubectl apply -f apps/progressiveSyncGitops/enable-progressive-sync.yaml
+apiVersion: argoproj.io/v1beta1
+kind: ArgoCD
+metadata:
+  name: openshift-gitops
+  namespace: openshift-gitops
+spec:
+  applicationSet:
+    env:
+    - name: ARGOCD_APPLICATIONSET_CONTROLLER_ENABLE_PROGRESSIVE_SYNCS
+      value: "true"
+    resources:
+      limits:
+        cpu: "2"
+        memory: 1Gi
+      requests:
+        cpu: 250m
+        memory: 512Mi
+    webhookServer:
+      ingress:
+        enabled: false
+      route:
+        enabled: false
