@@ -2,11 +2,11 @@
 
 Creates Application **`multi-source-app`** in **`openshift-gitops`** with three Git sources, each on a **different `targetRevision`**, so you can exercise the **Sources** tab (Type / Repository / Target Revision / Path).
 
-| Source path | Target revision | Notes |
-|-------------|-----------------|--------|
-| `apps/multi-source-test/source-main` | `main` | OpenShift-safe ConfigMap + Deployment → `multi-source-test` |
-| `apps/app1` | `my-annotated-tag` | Directory exclude skips invalid `argo-config.json` + `values/**` |
-| `apps/app4` | `multiSource` | Manifests target namespace **`app4`** (created by `namespace.yaml`) |
+| Source path | Target revision | Ref | Notes |
+|-------------|-----------------|-----|--------|
+| `apps/multi-source-test/source-main` | `main` | `main-workloads` | OpenShift-safe ConfigMap + Deployment → `multi-source-test` |
+| `apps/app1` | `my-annotated-tag` | `tag-app1` | Directory exclude skips invalid `argo-config.json` + `values/**` |
+| `apps/app4` | `multiSource` | `branch-app4` | Manifests target namespace **`app4`** (created by `namespace.yaml`) |
 
 Destination: **`multi-source-test`** (plus **`app4`** for the third source).
 

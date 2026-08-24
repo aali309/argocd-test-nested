@@ -16,18 +16,21 @@ spec:
   - repoURL: https://github.com/aali309/argocd-test-nested.git
     targetRevision: main
     path: apps/multi-source-test/source-main
+    ref: main-workloads
   # Source 2 — annotated tag
   # Exclude argo-config.json: its ConfigMap.data has nested objects (invalid; must be strings)
   # Exclude values/**: Helm value files, not K8s manifests
   - repoURL: https://github.com/aali309/argocd-test-nested.git
     targetRevision: my-annotated-tag
     path: apps/app1
+    ref: tag-app1
     directory:
       exclude: '{argo-config.json,values,values/**}'
   # Source 3 — multiSource branch (manifests use namespace app4 — created in namespace.yaml)
   - repoURL: https://github.com/aali309/argocd-test-nested.git
     targetRevision: multiSource
     path: apps/app4
+    ref: branch-app4
   destination:
     server: https://kubernetes.default.svc
     namespace: multi-source-test
