@@ -11,17 +11,20 @@ metadata:
     argocd.argoproj.io/description: "Multi-source Application with different targetRevisions for Sources UI testing"
 spec:
   project: default
-  # Multi-source: each entry can use a different revision (branch / tag / HEAD)
   sources:
-  # Source 1 — current main (local test manifests)
+  # Source 1 — current main (OpenShift-safe manifests)
   - repoURL: https://github.com/aali309/argocd-test-nested.git
     targetRevision: main
     path: apps/multi-source-test/source-main
-  # Source 2 — annotated tag (older revision of apps/app1)
+  # Source 2 — annotated tag
+  # Exclude argo-config.json: its ConfigMap.data has nested objects (invalid; must be strings)
+  # Exclude values/**: Helm value files, not K8s manifests
   - repoURL: https://github.com/aali309/argocd-test-nested.git
     targetRevision: my-annotated-tag
     path: apps/app1
-  # Source 3 — multiSource branch (different revision of apps/app4)
+    directory:
+      exclude: '{argo-config.json,values,values/**}'
+  # Source 3 — multiSource branch (manifests use namespace app4 — created in namespace.yaml)
   - repoURL: https://github.com/aali309/argocd-test-nested.git
     targetRevision: multiSource
     path: apps/app4
