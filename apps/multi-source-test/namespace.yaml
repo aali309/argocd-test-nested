@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: multi-source-test
+  labels:
+    app.kubernetes.io/name: multi-source-test
+    app.kubernetes.io/part-of: gitops-console-plugin-test

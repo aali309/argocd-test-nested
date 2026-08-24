@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: multi-source-main
+  labels:
+    app.kubernetes.io/name: multi-source-main
+    app.kubernetes.io/part-of: multi-source-test
+    multi-source.argoproj.io/source: main
+data:
+  source: main
+  revision: main
+  message: "ConfigMap from multi-source-test/source-main @ main"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: multi-source-main
+  labels:
+    app: multi-source-main
+    app.kubernetes.io/part-of: multi-source-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: multi-source-main
+  template:
+    metadata:
+      labels:
+        app: multi-source-main
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: busybox
+        image: busybox:1.36
+        command: ["sh", "-c", "echo multi-source-main && sleep 3600"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 50m
+            memory: 64Mi
+        env:
+        - name: SOURCE
+          valueFrom:
+            configMapKeyRef:
+              name: multi-source-main
+              key: source

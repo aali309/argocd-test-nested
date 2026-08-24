@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: multi-source-app
+  namespace: openshift-gitops
+  labels:
+    app.kubernetes.io/name: multi-source-app
+    app.kubernetes.io/part-of: gitops-console-plugin-test
+    test-case: multi-source-revisions
+  annotations:
+    argocd.argoproj.io/description: "Multi-source Application with different targetRevisions for Sources UI testing"
+spec:
+  project: default
+  # Multi-source: each entry can use a different revision (branch / tag / HEAD)
+  sources:
+  # Source 1 — current main (local test manifests)
+  - repoURL: https://github.com/aali309/argocd-test-nested.git
+    targetRevision: main
+    path: apps/multi-source-test/source-main
+  # Source 2 — annotated tag (older revision of apps/app1)
+  - repoURL: https://github.com/aali309/argocd-test-nested.git
+    targetRevision: my-annotated-tag
+    path: apps/app1
+  # Source 3 — multiSource branch (different revision of apps/app4)
+  - repoURL: https://github.com/aali309/argocd-test-nested.git
+    targetRevision: multiSource
+    path: apps/app4
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: multi-source-test
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
