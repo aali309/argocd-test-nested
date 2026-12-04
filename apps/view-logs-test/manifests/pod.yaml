@@ -1,0 +1,43 @@
+# Bare Pod listed directly in status.resources — matched by Pod kind+name
+apiVersion: v1
+kind: Pod
+metadata:
+  name: standalone-logger
+  namespace: view-logs-test
+  labels:
+    app.kubernetes.io/name: standalone-logger
+    app.kubernetes.io/part-of: view-logs-test
+    test-case: logs-bare-pod
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+  - name: logger
+    image: busybox:1.36
+    command:
+    - sh
+    - -c
+    - |
+      i=0
+      while true; do
+        i=$((i+1))
+        echo "[logger] standalone pod line=$i ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        sleep 8
+      done
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: ["ALL"]
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        cpu: 50m
+        memory: 32Mi
+  restartPolicy: Always

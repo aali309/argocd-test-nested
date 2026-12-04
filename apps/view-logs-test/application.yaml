@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: view-logs-app
+  namespace: openshift-gitops
+  labels:
+    app.kubernetes.io/name: view-logs-app
+    app.kubernetes.io/part-of: gitops-console-plugin-test
+    test-case: application-logs
+  annotations:
+    argocd.argoproj.io/description: "Application Logs tab test — multi-workload ownerRef discovery, multi-pod, multi-container"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/aali309/argocd-test-nested.git
+    targetRevision: main
+    path: apps/view-logs-test/manifests
+    kustomize: {}
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: view-logs-test
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
